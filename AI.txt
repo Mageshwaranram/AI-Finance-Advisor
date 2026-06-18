@@ -1,0 +1,40 @@
+from flask import Flask, request, jsonify
+import sqlite3
+
+app = Flask(__name__)
+
+def connect_db():
+    conn = sqlite3.connect("database.db")
+    return conn
+
+@app.route('/add_expense', methods=['POST'])
+def add_expense():
+    data = request.json
+
+    conn = connect_db()
+    cur = conn.cursor()
+
+    cur.execute("""
+    INSERT INTO expenses(category, amount)
+    VALUES(?,?)
+    """, (data['category'], data['amount']))
+
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message":"Expense Added Successfully"})
+
+@app.route('/expenses', methods=['GET'])
+def get_expenses():
+    conn = connect_db()
+    cur = conn.cursor()
+
+    cur.execute("SELECT * FROM expenses")
+    data = cur.fetchall()
+
+    conn.close()
+
+    return jsonify(data)
+
+if __name__ == '__main__':
+    app.run(debug=True)0
